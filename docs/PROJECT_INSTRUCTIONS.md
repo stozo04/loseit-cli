@@ -6,13 +6,13 @@ You're in **loseit-cli**: a small, **read-only** Go binary whose ONE job is **au
 
 **Runtime has no Claude.** The binary runs unattended — an agent or a cron invokes it, and Claude is NOT present. So anything that must happen at runtime — above all, recovering from an expired token — must live in the **Go code**, not in a Claude session. Claude is here only during a Claude Code session (like now) to build/fix/document. This file exists so the *next* session boots with full context.
 
-## The one hard rule for changes
+## Live end-to-end test for runtime changes
 
-**Always run a live end-to-end test before opening a PR.** Mocks lie; Lose It's real endpoints are what matter. Build the binary, run `login` + `days --json` against the **real** API with **real** credentials, confirm real data returns. Only then push + open the PR. (`main` is PR-protected — see Guardrails.)
+**Before a PR that changes what the binary does at runtime — login, token handling, the export fetch, ZIP/CSV parsing, the `days` output, config resolution — run a live end-to-end test.** Mocks lie; Lose It's real endpoints are what matter. Build the binary, run `login` + `days --json` against the **real** API with **real** credentials, and confirm real data returns before you push. A PR that touches only docs, CI or agent instructions doesn't need it; say in the PR that no runtime code changed. (`main` is PR-protected — see Guardrails.)
 
 > ⚠️ **Privacy — the live test uses real credentials and real health data.** Keep them out of anything shareable: do **not** paste config.json, the token, login requests, or the export/`days` output into commits, PRs, issues, screenshots, chat logs, or CI logs; do **not** run the live test in shared/hosted CI. Use a **local** config.json (gitignored) or env vars that you clear afterward; redact email/token/nutrition before sharing any debug output. The export ZIP and `days` JSON are personal health data — treat them as sensitive. Prefer a throwaway/test Lose It account if you can.
 
-## AUTH — read this fully (it is the fragile part)
+## Auth — the fragile part
 
 ### The flow (verified 2026-06-18)
 
@@ -70,7 +70,7 @@ Surfacing any other domain is **out of scope by default.** Adding one would requ
 
 - Install Go and put it on PATH; derive helper locations from go env GOPATH (its bin directory) rather than an owner-specific path.
 - `make check` — or run directly: `go build ./...`, `go vet ./...`, `gofumpt -l .` (empty = clean), `golangci-lint run`, `go test -race ./...`, `make test-scripts` (ClawHub publish and scan-copy scripts).
-- **Then the live end-to-end test. Then the PR.**
+- **Then, for runtime changes, the live end-to-end test. Then the PR.**
 
 ## Guardrails
 
